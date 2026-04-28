@@ -1,6 +1,6 @@
-# CodeX Network Telegram Bot
+# CodeX Network Telegram Bot v2.0
 
-A feature-rich Telegram bot with **AI Chat**, **AI Image Generation**, and an **API Key system** so you can use these AI services from anywhere.
+A powerful Telegram bot with **AI Chat**, **AI Image Generation**, and an **API Key system** — zero content filtering, full power mode.
 
 ---
 
@@ -8,22 +8,29 @@ A feature-rich Telegram bot with **AI Chat**, **AI Image Generation**, and an **
 
 | Feature | Description |
 |---------|-------------|
-| **AI Chat** | Ask any question and get an AI-powered answer |
-| **AI Image Generation** | Generate images from text prompts |
-| **API Key System** | Generate API keys from the bot, use them in your own apps |
-| **External REST API** | `/api/chat` and `/api/image` endpoints for external use |
-| **Inline Buttons** | Easy navigation with Telegram inline keyboard |
+| **AI Chat** | Ask anything — no restrictions, any language, conversation memory |
+| **AI Image Generation** | Generate any image from text — no content filters |
+| **API Key System** | Generate keys from the bot, use them in your own apps |
+| **External REST API** | `/api/chat` and `/api/image` for external integration |
+| **Conversation Memory** | Bot remembers last 20 messages per user |
+| **User Stats** | Track chats, images, API usage |
+| **Admin Dashboard** | Bot owner stats panel via `/admin` |
+| **Auto-Retry** | Resilient HTTP with automatic retries and fallback |
+| **Inline Buttons** | Full keyboard navigation |
 
 ## Bot Commands
 
 | Command | Description |
 |---------|-------------|
-| `/start` | Main menu with all options |
+| `/start` | Main menu with all buttons |
 | `/chat` | Switch to AI Chat mode |
 | `/image` | Switch to AI Image mode |
 | `/genkey` | Generate a new API key |
 | `/mykeys` | View and manage your API keys |
-| `/help` | Show help and usage instructions |
+| `/stats` | Your usage statistics |
+| `/clear` | Clear chat history / memory |
+| `/help` | Full usage guide |
+| `/admin` | Admin dashboard (owner only) |
 
 ---
 
@@ -58,8 +65,9 @@ Make sure this repo is in your GitHub account.
    | Key | Value |
    |-----|-------|
    | `BOT_TOKEN` | Your Telegram bot token from BotFather |
-   | `WEBHOOK_URL` | `https://YOUR-APP-NAME.onrender.com` (the URL Render gives you) |
+   | `WEBHOOK_URL` | `https://YOUR-APP-NAME.onrender.com` |
    | `PORT` | `5000` |
+   | `ADMIN_IDS` | Your Telegram user ID (for admin panel) |
 
 6. Click **Deploy Web Service**
 
@@ -69,19 +77,15 @@ After Render deploys, copy your app URL (e.g., `https://codex-network-bot.onrend
 
 Go back to Render → Environment → set `WEBHOOK_URL` to your app URL, then redeploy.
 
-The bot will automatically register the webhook on startup.
-
 ### Step 5: Test Your Bot
 
 1. Open your bot in Telegram
 2. Send `/start`
-3. Try the AI Chat, Image Generation, and API Key features
+3. Try AI Chat, Image Generation, and API Keys
 
 ---
 
 ## Using the External API
-
-Once deployed, you can use the API from anywhere with a generated API key.
 
 ### Generate a Key
 
@@ -96,21 +100,41 @@ curl -X POST https://YOUR-APP.onrender.com/api/chat \
   -d '{"question": "What is machine learning?"}'
 ```
 
+With conversation history:
+```bash
+curl -X POST https://YOUR-APP.onrender.com/api/chat \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: cx-YOUR-KEY-HERE" \
+  -d '{
+    "question": "Tell me more",
+    "history": [
+      {"role": "user", "content": "What is AI?"},
+      {"role": "assistant", "content": "AI is..."}
+    ]
+  }'
+```
+
 ### Image API
 
 ```bash
 curl -X POST https://YOUR-APP.onrender.com/api/image \
   -H "Content-Type: application/json" \
   -H "X-API-Key: cx-YOUR-KEY-HERE" \
-  -d '{"prompt": "cyberpunk city at night"}'
+  -d '{"prompt": "cyberpunk city at night, neon lights, 4k"}'
 ```
 
 ### Legacy Image Endpoint (no key required)
 
 ```bash
-curl -X POST http://YOUR-APP.onrender.com/img \
+curl -X POST https://YOUR-APP.onrender.com/img \
   -H "Content-Type: application/json" \
   -d '{"prompt": "cyberpunk city at night"}'
+```
+
+### Public Stats
+
+```bash
+curl https://YOUR-APP.onrender.com/api/stats
 ```
 
 ---
@@ -124,11 +148,14 @@ pip install -r requirements.txt
 # Set your bot token
 export BOT_TOKEN="your-token-here"
 
+# Optional: set admin ID
+export ADMIN_IDS="your-telegram-user-id"
+
 # Run (polling mode — no WEBHOOK_URL needed locally)
 python bot.py
 ```
 
-The Flask API will be available at `http://localhost:5000` and the bot will use polling mode.
+Flask API runs at `http://localhost:5000`, bot uses polling mode.
 
 ---
 
@@ -136,24 +163,25 @@ The Flask API will be available at `http://localhost:5000` and the bot will use 
 
 ```
 Calling-/
-  bot.py             # Main bot + Flask API (all-in-one)
+  bot.py             # Main bot + Flask API (all-in-one, v2.0)
   requirements.txt   # Python dependencies
   render.yaml        # Render deployment config
   Procfile           # Process file for Render
   README.md          # This file
 ```
 
----
-
 ## Environment Variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `BOT_TOKEN` | Yes | Telegram bot token from @BotFather |
-| `WEBHOOK_URL` | For production | Your Render app URL (e.g., `https://app.onrender.com`) |
+| `WEBHOOK_URL` | Production | Your Render app URL |
 | `PORT` | No | Server port (default: `5000`) |
-| `DB_PATH` | No | SQLite database path (default: `data.db`) |
+| `DB_PATH` | No | SQLite path (default: `data.db`) |
+| `ADMIN_IDS` | No | Comma-separated Telegram user IDs for admin access |
+| `MAX_KEYS_PER_USER` | No | Max API keys per user (default: `10`) |
+| `MAX_HISTORY` | No | Chat history length (default: `20`) |
 
 ---
 
-**Made with CodeX Network**
+**CodeX Network v2.0 — Full Power, Zero Restrictions**
