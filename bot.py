@@ -147,12 +147,11 @@ def _db_exec_many(statements: list[tuple[str, tuple]]) -> None:
 # --- User tracking ---
 def track_user(user_id: int, username: str) -> None:
     now = datetime.now(timezone.utc).isoformat()
-    row = _db_exec("SELECT user_id FROM users WHERE user_id = ?", (user_id,), fetch="one")
-    if row:
-        _db_exec("UPDATE users SET username = ?, last_active = ? WHERE user_id = ?", (username, now, user_id))
-    else:
-        _db_exec("INSERT INTO users (user_id, username, first_use, last_active) VALUES (?, ?, ?, ?)",
-                 (user_id, username, now, now))
+    _db_exec(
+        "INSERT INTO users (user_id, username, first_use, last_active) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET username = excluded.username, last_active = excluded.last_active",
+        (user_id, username, now, now),
+    )
 
 
 def bump_stat(user_id: int, stat: str) -> None:
@@ -823,9 +822,9 @@ async def message_handler(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         await ctx.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.UPLOAD_PHOTO)
         msg = await update.message.reply_text("🎨 Generating image...")
         result = generate_image(text)
-        bump_stat(uid, "image")
 
         if result.get("success") and result.get("image_url"):
+            bump_stat(uid, "image")
             await msg.delete()
             kb = [
                 [
