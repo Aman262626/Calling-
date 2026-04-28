@@ -167,9 +167,9 @@ def save_message(user_id: int, role: str, content: str) -> None:
              (user_id, role, content, now))
     # Prune old messages
     _db_exec(
-        "DELETE FROM chat_history WHERE id NOT IN "
+        "DELETE FROM chat_history WHERE user_id = ? AND id NOT IN "
         "(SELECT id FROM chat_history WHERE user_id = ? ORDER BY id DESC LIMIT ?)",
-        (user_id, MAX_HISTORY),
+        (user_id, user_id, MAX_HISTORY),
     )
 
 
